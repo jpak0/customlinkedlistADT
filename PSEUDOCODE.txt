@@ -1,0 +1,339 @@
+================================================================================
+PSEUDOCODE DOCUMENTATION
+Custom LinkedList ADT with Iterator
+CSC400 - Critical Thinking Module 6 (Option 1)
+Author: Joseph Pak
+================================================================================
+
+==============================================================================
+CLASS: CustomLinkedList
+==============================================================================
+
+--------------------------------------------------------------------------------
+DATA STRUCTURES:
+--------------------------------------------------------------------------------
+Node (Inner Class):
+    - data: integer         // stores the node's data value
+    - next: Node reference  // pointer to the next node
+
+CustomLinkedList:
+    - head: Node reference  // pointer to first node
+    - size: integer         // current number of nodes
+
+--------------------------------------------------------------------------------
+METHOD: insert(data)
+Purpose: Inserts a new node with given data at the end of the list
+Time Complexity: O(n)
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. Create newNode with the given data
+2. IF head is NULL THEN
+       Set head = newNode
+       Increment size
+       RETURN
+3. ELSE
+       Initialize current = head
+       WHILE current.next is not NULL DO
+           Move current to current.next
+       END WHILE
+       Set current.next = newNode
+       Increment size
+4. END IF
+
+--------------------------------------------------------------------------------
+METHOD: insertAtHead(data)
+Purpose: Inserts a new node at the beginning of the list
+Time Complexity: O(1)
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. Create newNode with the given data
+2. Set newNode.next = head
+3. Set head = newNode
+4. Increment size
+
+--------------------------------------------------------------------------------
+METHOD: insertAtPosition(data, position)
+Purpose: Inserts a new node at a specified position
+Time Complexity: O(n)
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. IF position < 0 OR position > size THEN
+       RETURN false (invalid position)
+2. IF position == 0 THEN
+       Call insertAtHead(data)
+       RETURN true
+3. Create newNode with the given data
+4. Initialize current = head
+5. FOR i = 0 TO position-2 DO
+       Move current to current.next
+6. Set newNode.next = current.next
+7. Set current.next = newNode
+8. Increment size
+9. RETURN true
+
+--------------------------------------------------------------------------------
+METHOD: delete(data)
+Purpose: Deletes the first occurrence of a node with given data
+Time Complexity: O(n)
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. IF head is NULL THEN
+       RETURN false (list is empty)
+2. IF head.data equals data THEN
+       Set head = head.next
+       Decrement size
+       RETURN true
+3. Initialize current = head
+4. WHILE current.next is not NULL DO
+       IF current.next.data equals data THEN
+           Set current.next = current.next.next
+           Decrement size
+           RETURN true
+       Move current to current.next
+5. RETURN false (data not found)
+
+--------------------------------------------------------------------------------
+METHOD: deleteAll(data)
+Purpose: Deletes all occurrences of nodes with given data
+Time Complexity: O(n)
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. Initialize deletedCount = 0
+2. WHILE head is not NULL AND head.data equals data DO
+       Set head = head.next
+       Decrement size
+       Increment deletedCount
+3. IF head is NULL THEN
+       RETURN deletedCount
+4. Initialize current = head
+5. WHILE current.next is not NULL DO
+       IF current.next.data equals data THEN
+           Set current.next = current.next.next
+           Decrement size
+           Increment deletedCount
+       ELSE
+           Move current to current.next
+6. RETURN deletedCount
+
+--------------------------------------------------------------------------------
+METHOD: contains(data)
+Purpose: Searches for a value in the linked list
+Time Complexity: O(n)
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. Initialize current = head
+2. WHILE current is not NULL DO
+       IF current.data equals data THEN
+           RETURN true
+       Move current to current.next
+3. RETURN false
+
+--------------------------------------------------------------------------------
+METHOD: display()
+Purpose: Displays all elements in the linked list
+Time Complexity: O(n)
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. IF head is NULL THEN
+       Print "List is empty"
+       RETURN
+2. Print "Linked List: "
+3. Initialize current = head
+4. WHILE current is not NULL DO
+       Print current.data
+       IF current.next is not NULL THEN
+           Print " -> "
+       Move current to current.next
+5. Print newline
+
+--------------------------------------------------------------------------------
+METHOD: iterator()
+Purpose: Returns an iterator for traversing the linked list
+Time Complexity: O(1)
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. Create and RETURN new LinkedListIterator object
+
+==============================================================================
+CLASS: LinkedListIterator (Inner Class)
+Implements: Iterator<Integer>
+==============================================================================
+
+--------------------------------------------------------------------------------
+DATA MEMBERS:
+--------------------------------------------------------------------------------
+- current: Node reference  // points to current node in iteration
+
+--------------------------------------------------------------------------------
+METHOD: hasNext()
+Purpose: Checks if there are more elements to iterate
+Time Complexity: O(1)
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. IF current is not NULL THEN
+       RETURN true
+2. ELSE
+       RETURN false
+
+--------------------------------------------------------------------------------
+METHOD: next()
+Purpose: Returns next element and advances iterator
+Time Complexity: O(1)
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. IF current is NULL THEN
+       THROW NoSuchElementException
+2. Store current.data in temporary variable 'data'
+3. Move current to current.next
+4. RETURN data
+
+================================================================================
+MAIN PROGRAM - File I/O and Testing
+================================================================================
+
+--------------------------------------------------------------------------------
+METHOD: testFileIO()
+Purpose: Reads integers from file and inserts into linked list
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. Create new CustomLinkedList object
+2. Set filename = "numbers.txt"
+3. TRY
+       Open file for reading
+       Create Scanner for file
+       WHILE file has more integers DO
+           Read next integer
+           Insert integer into linked list
+           Print the integer
+           Increment counter
+       Close file scanner
+       Print total count
+4. CATCH FileNotFoundException
+       Print error message
+       Create sample data array
+       FOR each number in sample data DO
+           Insert number into linked list
+           Print the number
+5. Display the linked list
+6. Print statistics (size, empty status)
+
+--------------------------------------------------------------------------------
+METHOD: testBasicOperations()
+Purpose: Tests basic insertion and search operations
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. Create new CustomLinkedList
+2. Test isEmpty() and size() on empty list
+3. Insert elements: 10, 20, 30, 40, 50
+4. Display list and size
+5. Test insertAtHead(5)
+6. Display updated list
+7. Test insertAtPosition(25, 3)
+8. Display updated list
+9. Test contains() for existing and non-existing values
+10. Print final state and size
+
+--------------------------------------------------------------------------------
+METHOD: testIterator()
+Purpose: Demonstrates iterator functionality
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. Create new CustomLinkedList
+2. Insert elements: 1, 2, 3, 4, 5
+3. Get iterator from list
+4. WHILE iterator.hasNext() DO
+       Print iterator.next()
+5. Calculate sum using iterator:
+       Initialize sum = 0, count = 0
+       Get new iterator
+       WHILE iterator.hasNext() DO
+           Add iterator.next() to sum
+           Increment count
+6. Calculate and print average
+
+--------------------------------------------------------------------------------
+METHOD: testDeletion()
+Purpose: Tests deletion operations
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. Create new CustomLinkedList
+2. Insert elements with duplicates: 10, 20, 30, 20, 40, 20, 50
+3. Display initial list
+4. Test delete(20) - deletes first occurrence
+5. Display updated list
+6. Test deleteAll(20) - deletes all occurrences
+7. Display updated list
+8. Test delete(100) - attempt to delete non-existent element
+9. Test delete(10) - delete head element
+10. Display final list
+
+--------------------------------------------------------------------------------
+METHOD: testAdvancedOperations()
+Purpose: Tests advanced features and performance
+--------------------------------------------------------------------------------
+ALGORITHM:
+1. Create new CustomLinkedList
+2. Test insertAtPosition() at various positions
+       Insert at middle, at head, at specific positions
+       Display after each insertion
+3. Test clear() operation
+       Display size before and after
+4. Test with large dataset:
+       FOR i = 1 TO 100 DO
+           Insert i into list
+       Print final size
+       Display first 10 elements using iterator
+5. Performance test:
+       Record start time
+       Iterate through all elements
+       Record end time
+       Calculate and display elapsed time
+
+================================================================================
+ITERATOR USAGE PATTERNS
+================================================================================
+
+PATTERN 1: Basic Iteration
+----------------------------
+iterator = linkedList.iterator()
+WHILE iterator.hasNext() DO
+    value = iterator.next()
+    PROCESS value
+END WHILE
+
+PATTERN 2: Enhanced For-Loop Style
+-----------------------------------
+FOR each value IN linkedList DO
+    PROCESS value
+END FOR
+
+PATTERN 3: Iterator with Accumulation
+--------------------------------------
+sum = 0
+iterator = linkedList.iterator()
+WHILE iterator.hasNext() DO
+    sum = sum + iterator.next()
+END WHILE
+
+================================================================================
+TIME COMPLEXITY ANALYSIS
+================================================================================
+
+Operation               | Time Complexity | Space Complexity
+-----------------------|-----------------|------------------
+insert()               | O(n)            | O(1)
+insertAtHead()         | O(1)            | O(1)
+insertAtPosition()     | O(n)            | O(1)
+delete()               | O(n)            | O(1)
+deleteAll()            | O(n)            | O(1)
+contains()             | O(n)            | O(1)
+display()              | O(n)            | O(1)
+iterator()             | O(1)            | O(1)
+hasNext()              | O(1)            | O(1)
+next()                 | O(1)            | O(1)
+
+Where n = number of nodes in the linked list
+
+================================================================================
+END OF PSEUDOCODE DOCUMENTATION
+================================================================================
